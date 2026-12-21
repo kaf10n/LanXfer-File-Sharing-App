@@ -2,7 +2,7 @@
 
 [Open the public app](https://lanxfer.elizabeth-mi-8970.chatgpt.site/) in two browsers. Cloudflare serves the app through ChatGPT Sites. The [GitHub Pages mirror](https://kaf10n.github.io/LanXfer-File-Sharing-App/) remains available. No PC server, account, or IPA is required.
 
-On Windows, run `./scripts/build-web-launcher.ps1` from the repository root in PowerShell. Open `dist/windows/LanXfer-Web.exe` to launch the mirror in an Edge app window or the default browser. This separate launcher pairs with either web address. The original Windows app uses QUIC and cannot discover browser peers.
+On Windows, run `./scripts/build-web-launcher.ps1` from the repository root in PowerShell. Open `dist/windows/LanXfer-Web.exe` to launch the mirror in an Edge app window or the default browser. Edge uses a dedicated profile in `%LOCALAPPDATA%\LanXfer\WebProfile` so extensions from your regular profile do not cover pairing controls. Earlier transfers and settings remain in the original browser profile. This separate launcher pairs with either web address. The original Windows app uses QUIC and cannot discover browser peers.
 
 1. In the iPhone Home Screen app, tap **Scan QR code**, allow camera access and point it at the PC’s LanXfer QR code. The scanner reads frames locally and pairs inside the app. The iPhone Camera app may open a separate Safari session. If the camera is unavailable, type the PC’s code on the phone and tap **Connect**.
 2. Compare the requesting code to the second screen before accepting the pairing.

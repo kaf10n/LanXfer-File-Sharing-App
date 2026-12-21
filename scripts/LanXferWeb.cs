@@ -23,6 +23,18 @@ internal static class LanXferWeb
     private const uint AttachParentProcess = 0xFFFFFFFF;
     private const string EdgeRelativePath = @"Microsoft\Edge\Application\msedge.exe";
 
+    // Dedicated, persistent Edge profile for the app window. Keeping it apart
+    // from the daily browsing profile means browser extensions (for example
+    // AdGuard) cannot raise update popups over the LanXfer app window. Edge
+    // creates the folder itself on first launch.
+    private static string ProfilePath()
+    {
+        return Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "LanXfer",
+            "WebProfile");
+    }
+
     [DllImport("kernel32.dll", SetLastError = true)]
     private static extern bool AttachConsole(uint dwProcessId);
 
@@ -40,6 +52,7 @@ internal static class LanXferWeb
             AttachToParentConsole();
             Console.WriteLine("LanXfer web launcher check");
             Console.WriteLine("URL:  " + Url);
+            Console.WriteLine("Profile: " + ProfilePath());
 
             if (edge != null)
             {
@@ -59,7 +72,7 @@ internal static class LanXferWeb
             return ExitNoBrowser;
         }
 
-        if (edge != null && TryStart(edge, "--app=" + Url, false))
+        if (edge != null && TryStart(edge, EdgeArguments(), false))
             return ExitEdge;
 
         if (TryStart(Url, "", true))
@@ -71,6 +84,17 @@ internal static class LanXferWeb
             MessageBoxButtons.OK,
             MessageBoxIcon.Error);
         return ExitLaunchFailed;
+    }
+
+    // Edge app window on the dedicated profile. The --user-data-dir value is
+    // quoted so a LocalApplicationData path containing spaces survives intact.
+    private static string EdgeArguments()
+    {
+        return "--user-data-dir=\"" + ProfilePath() + "\""
+            + " --no-first-run"
+            + " --no-default-browser-check"
+            + " --window-size=1100,800"
+            + " --app=" + Url;
     }
 
     // Microsoft Edge ships under Program Files (x64 or x86 depending on host).
