@@ -5,15 +5,22 @@
   "main": "server.js",
   "scripts": {
     "test": "node --test",
-    "start": "node server.js"
+    "start": "node server.js",
+    "build": "node online/build.js",
+    "test:online": "node online/smoke.cjs"
   },
   "keywords": [],
   "author": "",
   "license": "MIT OR Apache-2.0",
   "type": "commonjs",
   "dependencies": {
+    "esbuild": "0.28.2",
     "fflate": "0.8.4",
+    "peerjs": "1.5.5",
     "qrcode": "1.5.4"
   },
-  "private": true
+  "private": true,
+  "devDependencies": {
+    "playwright-core": "1.66.1"
+  }
 }

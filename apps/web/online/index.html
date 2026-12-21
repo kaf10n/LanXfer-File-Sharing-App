@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#121110">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon.png">
+<link rel="icon" href="./icon.png">
+<link rel="stylesheet" href="./style.css">
+<title>LanXfer</title>
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'">
+<script defer src="./icons.js"></script>
+<script defer src="./app.js"></script>
+</head>
+<body>
+<nav aria-label="Main">
+<div class="brand"><i data-icon="swap"></i><div>LanXfer<small>WebRTC</small></div></div>
+<button data-page="home" data-icon="home">Home</button>
+<button data-page="send" data-icon="send">Send</button>
+<button class="wide" data-page="incoming" data-icon="incoming">Incoming</button>
+<button class="wide" data-page="pair" data-icon="qr">Pair</button>
+<button data-page="transfers" data-icon="swap">Transfers</button>
+<button data-page="history" data-icon="history">History</button>
+<button data-page="settings" data-icon="settings"><span class="wide">Settings</span><span class="compact">More</span></button>
+<div class="card wide" id="status"></div>
+</nav>
+<main>
+<header><h1>Pair a device</h1><button id="theme"></button></header>
+<p role="alert"></p>
+<div id="prompt" class="card stack" hidden><h2 id="question"></h2><p id="detail"></p>
+<div class="buttons"><button id="accept" class="primary">Accept</button><button id="decline">Decline</button></div></div>
+<div id="room">
+<input type="file" multiple hidden id="pick">
+<input type="file" multiple webkitdirectory hidden id="folder">
+<section id="home">
+<div class="actions">
+<button class="card" data-pick="pick"><i data-icon="file"></i><span>Send Files<small>Photos, videos, documents</small></span></button>
+<button class="card" data-pick="folder"><i data-icon="folder"></i><span>Send Folder<small>Keep subfolders intact</small></span></button>
+</div>
+<div class="row"><h2>Devices</h2><span class="badge" id="network">Connecting…</span></div>
+<div id="device" class="card row" hidden><i data-icon="desktop"></i><div class="grow"><b>Paired device</b><small>Encrypted WebRTC</small></div><button id="disconnect">Disconnect</button></div>
+<div id="pairSlot"></div>
+<button id="new" data-page="incoming" data-icon="incoming" hidden></button>
+</section>
+<section id="send" hidden>
+<div class="card stack">
+<h2>Selected items</h2>
+<span class="badge" id="summary"></span>
+<div class="buttons"><button data-pick="pick" data-icon="file">Files</button><button data-pick="folder" data-icon="folder">Folder</button><button class="ghost" id="clear">Clear</button></div>
+</div>
+<div class="card"><b id="total"></b><div id="selection"></div></div>
+<div class="card stack">
+<div class="row"><h2>Recipient</h2><button data-page="home">Devices</button></div>
+<p id="recipient"></p>
+<button id="submit" class="primary large" data-icon="send">Send</button>
+</div>
+</section>
+<section id="incoming" hidden><div id="inbox"></div></section>
+<section id="pair" hidden>
+<div id="pairing" class="card stack">
+<h2>Pair a device</h2>
+<p>Scan this QR code with the other device, or enter this code on it.</p>
+<div class="invite"><img id="qr" width="132" height="132" alt="Pairing QR" hidden>
+<div class="stack"><small>Your code</small><strong id="pin">Connecting…</strong><button id="copy" disabled>Copy invite link</button></div></div>
+<form><label for="code">Other device’s code</label><div class="row"><input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="16" placeholder="XXXX XXXX XXXX" required><button id="connect" class="primary" disabled>Connect</button></div></form>
+</div>
+<div class="card" id="paired" hidden>Connected. Use Send to share files or Home to disconnect.</div>
+</section>
+<section id="transfers" hidden>
+<div class="card" id="activity" hidden><div id="progress" aria-live="polite"></div><progress max="1" value="0"></progress><button id="cancel">Cancel</button></div>
+<div id="files"></div>
+</section>
+<section id="history" hidden><div class="row"><h2>Session history</h2><button id="clearHistory" data-icon="close">Clear</button></div><div id="records"></div></section>
+<section id="settings" hidden>
+<div class="card stack"><h2>Quick access</h2><div class="buttons"><button data-page="pair" data-icon="qr">Pair / QR</button><button data-page="incoming" data-icon="incoming">Incoming</button></div></div>
+<div class="card stack"><h2>This device</h2><p id="identity"></p><p id="expiry"></p><button id="stop">Reset session</button></div>
+<div class="card stack"><h2>Appearance &amp; Accessibility</h2><label class="row">Dark mode<input type="checkbox" id="dark"></label><label class="row">Reduced motion<input type="checkbox" id="motion"></label><label class="row">Text size<select id="size"><option>100%</option><option>110%</option><option>125%</option></select></label></div>
+</section>
+</div>
+<footer>Keep both screens open. Save received files before closing this tab.<br>Pairing uses PeerJS Cloud. Files travel over encrypted WebRTC, directly or via a relay.<br>On iPhone, tap Share → Add to Home Screen in Safari.</footer>
+</main>
+</body></html>

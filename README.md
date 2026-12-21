@@ -1,5 +1,7 @@
 # LanXfer
 
+**[Open LanXfer in Safari](https://kaf10n.github.io/LanXfer-File-Sharing-App/)** on both devices. Pair with a QR code or invite code to send files over WebRTC. [Public app guide](apps/web/online/README.md)
+
 **Safari Home Screen version** — [Run the web app on a Windows PC and pair your iPhone](apps/web/README.md). This experimental HTTP mode is for non-sensitive files on a trusted network.
 
 This fork adds an experimental SwiftUI client for **iPhone (iOS 17+)**. Follow the [Windows and iPhone setup guide](apps/ios/README.md) for build downloads, signing and a file transfer in each direction.

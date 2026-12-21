@@ -1,0 +1,20 @@
+.invite{display:flex;align-items:center;gap:24px;justify-content:center;padding:8px 0}
+#pairing{padding:20px;gap:14px}
+#pairing p,footer{font-size:.875rem}
+#pin{font:700 clamp(14px,3.65vw,23px) ui-monospace,monospace;color:var(--accent)}
+#code{font-size:16px;letter-spacing:1px;text-transform:uppercase}
+#prompt{border-color:var(--accent)}
+#network{align-self:center;font-size:.8125rem}
+#copy{padding:0 10px}
+#pairSlot:empty{display:none}
+#submit,#accept,#decline,#connect{font-size:.9375rem;min-height:44px}
+#files .row,#records .row,#inbox .row{overflow-wrap:anywhere}
+#qr{width:clamp(104px,29vw,150px);height:auto}
+#activity{overflow-wrap:anywhere}
+footer{line-height:1.6;font-size:.75rem}
+@media(max-width:480px){.invite{gap:14px}#pairing{padding:14px}#pin{letter-spacing:0}#code{padding:8px 4px;letter-spacing:0}#pairing .stack{min-width:0}#connect{padding:0 12px}}
+@media(max-width:355px){.invite,form .row{flex-direction:column}}
+#connect{flex:none}
+#code{flex:1;min-width:0}
+#detail{overflow-wrap:anywhere}
+@media(max-width:759px){#pin{font-size:clamp(14px,3.9vw,22px)}.invite{justify-content:space-evenly}}
