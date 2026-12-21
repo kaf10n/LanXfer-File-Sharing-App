@@ -1,5 +1,7 @@
 # LanXfer
 
+This fork adds an experimental SwiftUI client for **iPhone (iOS 17+)**. Follow the [Windows and iPhone setup guide](apps/ios/README.md) for build downloads, signing and a file transfer in each direction.
+
 A fast, private LAN file transfer app built in Rust and Slint. Send files and folders straight between devices on the same Wi-Fi or Ethernet network—no cloud, no accounts, no relay servers.
 
 ## What it does
@@ -19,7 +21,7 @@ A fast, private LAN file transfer app built in Rust and Slint. Send files and fo
 | **Windows (x64)** | Working & tested | Release `.exe`, drag-and-drop, Credential Manager (DPAPI), toast notifications, zip packaging |
 | **Android (arm64-v8a)** | Working & tested | Tested on physical Xiaomi hardware; real two-way Wi-Fi transfers with Windows |
 | **macOS (arm64)** | CI build configured | Built on GitHub Actions `macos-latest` (unsigned `.dmg`) |
-| **iOS** | Compile check in CI | `transfer-core` and `platform` checked for device & simulator targets |
+| **iOS** | Experimental | SwiftUI, Files, Bonjour, QUIC and manual IPv4. Device testing pending. |
 | **Linux** | Not yet tested | Core crate targets Linux; desktop packaging not verified yet |
 
 ## Layout
@@ -33,6 +35,7 @@ crates/
 apps/
   app/                     Desktop GUI (Slint) — also hosts the shared UI under apps/app/ui/
   android/                 Android cdylib + Gradle wrapper (reuses the same Slint UI)
+  ios/                     iPhone client, Rust static library and XcodeGen project
 scripts/                   Windows packaging, WiX spec, and Android build script
 .github/workflows/ci.yml   CI builds for Windows, macOS/iOS, and Android
 ```

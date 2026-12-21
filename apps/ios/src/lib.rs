@@ -51,6 +51,7 @@ fn start(request: Request) -> std::io::Result<Session> {
                     .enable_all()
                     .build()?;
                 rt.block_on(async {
+                    let mut cancelled = cancelled;
                     let (progress, mut updates) = mpsc::channel(16);
                     let events = Events {
                         state: state.clone(),
@@ -61,7 +62,7 @@ fn start(request: Request) -> std::io::Result<Session> {
                     loop {
                         tokio::select! {
                             result = &mut task => return result,
-                            _ = cancelled => return Ok(json!({"phase":"cancelled"})),
+                            _ = &mut cancelled => return Ok(json!({"phase":"cancelled"})),
                             Some(p) = updates.recv() => {
                                 state.send_replace(json!({
                                     "phase":p.state.as_str(), "file":p.current_file,
