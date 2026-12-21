@@ -62,10 +62,12 @@
 <section id="pair" hidden>
 <div id="pairing" class="card stack">
 <h2>Pair a device</h2>
-<p>Scan this QR code with the other device, or enter this code on it.</p>
+<p>Open LanXfer in both browsers. Enter the other screen’s code on one device, then accept on the other. Keep both screens open.</p>
 <div class="invite"><img id="qr" width="132" height="132" alt="Pairing QR" hidden>
 <div class="stack"><small>Your code</small><strong id="pin">Connecting…</strong><button id="copy" disabled>Copy invite link</button></div></div>
-<form><label for="code">Other device’s code</label><div class="row"><input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="16" placeholder="XXXX XXXX XXXX" required><button id="connect" class="primary" disabled>Connect</button></div></form>
+<form><label for="code">Other device’s code or invite link</label><div class="row"><input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="512" placeholder="XXXX XXXX XXXX" required><button id="connect" class="primary" disabled>Connect</button></div></form>
+<button id="retry" hidden>Retry connection</button>
+<small>The Windows desktop app uses a different protocol. On PC, use this website in Edge or Chrome.</small>
 </div>
 <div class="card" id="paired" hidden>Connected. Use Send to share files or Home to disconnect.</div>
 </section>
