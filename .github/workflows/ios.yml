@@ -1,0 +1,42 @@
+name: iPhone
+on:
+  push:
+    branches: [codex/ios, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: iphone-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test --locked -p transfer-core
+      - run: cargo build --locked -p transfer-core --target aarch64-apple-ios
+        env:
+          IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build --locked -p transfer-cli
+      - run: target/debug/transfer-cli.exe selftest --size-mb 4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LanXfer-Windows-CLI
+          path: target/debug/transfer-cli.exe
+          if-no-files-found: error
