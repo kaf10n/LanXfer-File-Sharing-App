@@ -1,4 +1,4 @@
-import {Peer} from 'peerjs'
+import {Peer,util} from 'peerjs'
 import QRCode from 'qrcode'
 import {$,message,show,element,size,icon,selected,lock,busy} from './ui.js'
 import {block,chunk,capacity,createSink,fingerprint,remember,remove,restore,supported} from './storage.js'
@@ -14,11 +14,17 @@ const format = value => value.match(/.{1,4}/g).join(' ')
 const files = []
 const partials = []
 let conn, paired = false, transfer, timeout, queuedTarget = target, hiddenCount = 0
-const peer = new Peer(prefix + code,{secure:true})
+const peer = new Peer(prefix + code,{secure:true,config:{
+  iceServers:[{urls:'stun:stun.cloudflare.com:3478'}, ...util.defaultConfig.iceServers]
+}})
+let lastTarget = '', reconnectTimer
+const networkHelp = 'Could not reach the other device. Keep both browsers open on the same Wi-Fi. Check VPN or guest network isolation.'
 
 function status(text) {
   $('#network').textContent = $('#status').textContent = text
   $('#connect').disabled = $('#copy').disabled = !!conn || !peer.open
+  $('#retry').hidden = paired || (!conn && peer.open && !lastTarget)
+  $('#retry').textContent = conn ? 'Cancel pairing' : peer.open ? 'Retry connection' : 'Reconnect to pairing service'
   $('#device').hidden = $('#paired').hidden = !paired
   $('#pairing').hidden = paired
   $('#recipient').textContent = paired ? 'Paired browser • ' + format(conn.peer.slice(prefix.length)) : 'Pair on Home before sending.'
@@ -72,11 +78,13 @@ function attach(channel, incoming) {
   }
   conn = channel
   status('Pairing…')
-  timeout = setTimeout(()=>reset('Pairing timed out. Try again on the same Wi-Fi.'),60000)
+  timeout = setTimeout(()=>reset(networkHelp),25000)
   channel.on('close',()=>{ if (conn === channel) reset('Device disconnected.') })
   channel.on('error',()=>{ if (conn === channel) reset('Connection failed. Try again.') })
   channel.on('open',()=>{
     if (conn !== channel) return
+    clearTimeout(timeout)
+    timeout = setTimeout(()=>reset('Approval timed out. Open both screens and try again.'),90000)
     if (incoming) {
       promptUser('Pair with this device?', 'Check that the other screen shows ' + format(channel.peer.slice(prefix.length)) + '.', ok=>{
         if (!ok) return reset('Pairing declined.')
@@ -100,13 +108,16 @@ function attach(channel, incoming) {
   })
 }
 function join(value) {
+  if (value.includes('#')) value = value.split('#').pop()
   value = value.toUpperCase().replace(/[\s-]/g,'')
   if (!/^[A-Z2-9]{12}$/.test(value) || value === code) return notice('Enter the 12 characters shown on the other device.')
   if (conn || !peer.open) return
+  lastTarget = value
   notice('')
   attach(peer.connect(prefix+value,{serialization:'raw',reliable:true}),false)
 }
 peer.on('open',async ()=>{
+  clearTimeout(reconnectTimer)
   $('#pin').textContent = format(code)
   $('#identity').textContent = 'Your code • ' + format(code)
   if (!conn) status('Ready')
@@ -118,10 +129,24 @@ peer.on('connection',c=>attach(c,true))
 peer.on('error',err=>{
   if (!paired) reset(err.type === 'peer-unavailable' ? 'Device unavailable. Check its code and keep both tabs open.' : 'Could not connect. Check your internet connection and try again.')
 })
+function reconnect() {
+  if (peer.destroyed) return location.reload()
+  if (peer.disconnected) peer.reconnect()
+}
 peer.on('disconnected',()=>{
   if (!conn) status('Reconnecting…')
-  setTimeout(()=>{ if (peer.disconnected && !peer.destroyed) peer.reconnect() },3000)
+  clearTimeout(reconnectTimer)
+  reconnectTimer = setTimeout(()=>{ if (!peer.destroyed) reconnect() },3000)
 })
+window.addEventListener('online',()=>{ if (!peer.destroyed) reconnect() })
+document.addEventListener('visibilitychange',()=>{
+  if (!document.hidden && !peer.destroyed) reconnect()
+})
+$('#retry').onclick = ()=>{
+  if (conn) return reset('Pairing cancelled.')
+  if (!peer.open) return reconnect()
+  join(lastTarget)
+}
 $('form').onsubmit = e=>{ e.preventDefault(); join($('#code').value) }
 $('#copy').onclick = async ()=>{
   try {
@@ -212,9 +237,9 @@ async function interrupt(t, text) {
   if (transfer === t) transfer = null
   $('#prompt').hidden = true
   idle()
-  t.sink = null
   if (sink) {
     try { await t.chain; await sink.close() } catch {}
+    t.sink = null
     if (sink.disk) {
       if (t.committed > 0 && t.committed < t.size) {
         remember({key:t.key,name:t.name,size:t.size})
@@ -334,27 +359,36 @@ function commit(t) {
     .then(n=>{
       if (n === null) return
       t.committed = n
-      if (t.bytes - t.shown >= block || t.committed === t.size) progress(t.userHeld ? 'Paused' : 'Receiving')
+      if (transfer === t && (t.bytes - t.shown >= block || t.committed === t.size)) progress(t.userHeld ? 'Paused' : 'Receiving')
     })
     .finally(()=>{
       t.depth--
       if (t.held && t.depth < 2) { t.held = false; if (!t.userHeld) control('go',t.id) }
     })
-    .catch(err=>{ t.error ||= err; if (paired) control('cancel',t.id) })
+    .catch(err=>{
+      t.error ||= err
+      if (transfer === t) {
+        control('cancel',t.id)
+        void interrupt(t,'Storage write failed. Free space and retry.')
+      }
+    })
   if (t.depth > 3 && !t.held) { t.held = true; control('hold',t.id) }
 }
 async function accept(t) {
   try {
-    if (!(await room(t.size))) { control('full',t.id); return finish('Not enough free space on this device for that file.') }
     let sink = createSink()
     let offset
     try { offset = await sink.open(t.key,t.size) }
     catch (err) {
+      await sink.close().catch(()=>{})
       sink = createSink(false)
       offset = await sink.open(t.key,t.size)
       notice('This browser cannot keep files on disk, so the transfer stays in memory.')
     }
-    if (!sink.disk && t.size > capacity) {
+    const fits = sink.disk ? await room(t.size-offset) :
+      files.filter(f=>f.url).reduce((sum,f)=>sum+f.size,0)+t.size <= capacity
+    if (transfer !== t) return sink.close()
+    if (!fits) {
       await sink.close()
       control('full',t.id)
       return finish('This browser cannot receive a file that large.')
@@ -376,6 +410,7 @@ async function complete(t) {
   t.state = 'finishing'
   commit(t)
   await t.chain
+  if (transfer !== t) return
   const sink = t.sink
   if (t.error) return void interrupt(t,'Could not save the file: '+t.error.message)
   if (t.committed !== t.size) return void interrupt(t,'The transfer stopped early. Send the same file again to resume it.')
@@ -394,6 +429,7 @@ async function complete(t) {
 function handle(msg) {
   const {type,id} = msg
   if (type === 'offer') {
+    if (!msg.key) return reset('The other device is on an older release. Reload LanXfer on both devices and pair again.')
     if (typeof id !== 'string' || !/^[A-Z2-9]{12}$/.test(id) ||
         typeof msg.key !== 'string' || !/^[a-f0-9]{64}$/.test(msg.key) ||
         typeof msg.name !== 'string' || !msg.name || msg.name.length > 255 || /[\\/\x00-\x1f]/.test(msg.name) ||
