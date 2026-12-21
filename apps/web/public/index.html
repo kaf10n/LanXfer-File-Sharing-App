@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4f6fb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon.png">
+<link rel="icon" href="/icon.png">
+<link rel="stylesheet" href="/style.css">
+<title>LanXfer</title>
+<script defer src="/app.js"></script>
+</head>
+<body>
+<header><img src="/icon.png" alt="" width="40" height="40">LanXfer <small id="state">Connecting…</small></header>
+<main>
+<section id="join" hidden>
+<h1>Connect to your PC</h1>
+<p>Enter the eight digits on the LanXfer dashboard.</p>
+<form><input id="code" aria-label="Pairing code" inputmode="numeric" autocomplete="off" maxlength="8" pattern="[0-9]{8}" required placeholder="00000000"><button>Connect</button></form>
+</section>
+<section id="room" hidden>
+<div class="hero" id="drop">
+<svg width="104" height="82" viewBox="0 0 104 82" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+<rect x="8" y="14" width="62" height="43" rx="6"/><path d="M25 67h27M39 57v9"/><rect x="65" y="26" width="30" height="49" rx="6" fill="#162849"/><path d="M78 68h5M27 30h22l-6-6m6 19H27l6 6" stroke="#66efd0"/></svg>
+<h1 id="title">Share files</h1>
+<p id="help"></p>
+<input type="file" multiple hidden id="pick">
+<button id="choose">＋ &nbsp;Choose files</button>
+<progress hidden max="1" value="0"></progress>
+<div id="progress" aria-live="polite"></div>
+</div>
+<section class="list"><h2>Shared files <span id="count"></span></h2><div id="files"></div></section>
+<p id="expiry"></p>
+</section>
+<aside id="pc" hidden>
+<h2>Connect your iPhone</h2>
+<p>Scan with Camera on the same network, then open in Safari.</p>
+<img id="qr" alt="Scan this pairing QR code" width="184" height="184">
+<div id="address"></div><strong id="pin"></strong>
+<p>In Safari, tap Share → Add to Home Screen. Keep this PC running.</p>
+<button id="stop">End session</button>
+</aside>
+</main>
+<p role="alert"></p>
+<footer>Use trusted Wi-Fi only. Transfers use unencrypted HTTP.</footer>
+</body></html>

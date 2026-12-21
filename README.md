@@ -1,5 +1,7 @@
 # LanXfer
 
+**Safari Home Screen version** — [Run the web app on a Windows PC and pair your iPhone](apps/web/README.md). This experimental HTTP mode is for non-sensitive files on a trusted network.
+
 This fork adds an experimental SwiftUI client for **iPhone (iOS 17+)**. Follow the [Windows and iPhone setup guide](apps/ios/README.md) for build downloads, signing and a file transfer in each direction.
 
 A fast, private LAN file transfer app built in Rust and Slint. Send files and folders straight between devices on the same Wi-Fi or Ethernet network—no cloud, no accounts, no relay servers.

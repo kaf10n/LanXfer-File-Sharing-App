@@ -1,0 +1,41 @@
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:auto;max-width:1000px;padding:max(24px,env(safe-area-inset-top)) 22px 36px;background:#f4f6fb;color:#172947;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{display:flex;align-items:center;gap:12px;font-weight:750;font-size:24px;letter-spacing:-.8px;margin:8px 0 32px}
+header img{border-radius:12px}
+small{margin-left:auto;font-size:13px;color:#126955;background:#d7f4eb;padding:6px 12px;border-radius:24px;letter-spacing:0}
+main:has(aside:not([hidden])){display:grid;grid-template-columns:1fr 320px;gap:22px}
+#room{min-width:0}
+.hero,.list,aside,#join{border-radius:26px;padding:28px;background:white;box-shadow:0 6px 24px #14264a08}
+.hero{color:white;text-align:center;background:radial-gradient(ellipse at top,#264a74,transparent 68%),#162849;padding:34px 22px}
+.hero.drag{outline:4px solid #0cb699}
+h1,h2,p{margin:0}
+h1{letter-spacing:-1px;font-size:clamp(26px,4vw,35px)}
+h2{font-size:20px;letter-spacing:-.5px}
+p,footer,#address{color:#586981;font-size:14px;margin:8px 0 20px}
+.hero p{color:#c9daef;margin:4px 0 24px}
+button,input{border:0;font:inherit;font-weight:650;padding:14px 24px;border-radius:14px;background:#62edcd;color:#102640;cursor:pointer}
+button:disabled{opacity:.65}
+button:hover{filter:brightness(.94)}
+#choose{min-width:200px}
+progress{display:block;width:100%;margin-top:18px;accent-color:#62edcd}
+#progress{font-size:14px;overflow-wrap:anywhere}
+#progress:not(:empty){margin-top:12px}
+.list{margin-top:20px}
+#count{color:#63748b;font-size:15px;margin-left:4px}
+#files p{margin-bottom:0}
+a{display:flex;align-items:center;gap:14px;text-decoration:none;margin-top:16px;border-top:1px solid #edf0f6;padding-top:14px;color:#172947}
+a div{min-width:0;overflow-wrap:anywhere;font-weight:600}
+a span{display:block;font-weight:400;color:#586981;font-size:13px}
+a b{margin-left:auto;color:#007663;background:#d7f4eb;padding:8px 14px;border-radius:10px;font-size:14px}
+aside{text-align:center;align-self:start}
+#address{margin:0}
+#pin{font-size:26px;letter-spacing:4px}
+#stop{background:#fdf0ef;color:#a83636;padding:10px 18px;font-size:14px}
+#expiry,footer{text-align:center;font-size:13px}
+#expiry{margin:16px 0}
+#join{max-width:440px;margin:48px auto}
+form>*{width:100%;text-align:center}
+input{background:#f2f5fb;font-size:23px;letter-spacing:5px;margin-bottom:14px}
+[role=alert]{color:#a83636;text-align:center}
+@media(max-width:760px){body{padding-inline:16px}main:has(aside:not([hidden])){display:block}.list,#join{padding:22px}header{margin-bottom:24px}.hero{padding:28px 16px}#choose{width:100%}}

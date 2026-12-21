@@ -1,0 +1,18 @@
+{
+  "name": "lanxfer-web",
+  "version": "1.0.0",
+  "description": "",
+  "main": "server.js",
+  "scripts": {
+    "test": "node --test",
+    "start": "node server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT OR Apache-2.0",
+  "type": "commonjs",
+  "dependencies": {
+    "qrcode": "1.5.4"
+  },
+  "private": true
+}
