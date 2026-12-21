@@ -9,6 +9,8 @@ const QR = require('qrcode')
 const assets = {
   '/': ['index.html', 'text/html; charset=utf-8'],
   '/app.js': ['app.js', 'text/javascript'],
+  '/icons.js': ['icons.js', 'text/javascript'],
+  '/zip.js': ['../node_modules/fflate/umd/index.js', 'text/javascript'],
   '/style.css': ['style.css', 'text/css'],
   '/manifest.webmanifest': ['manifest.webmanifest', 'application/manifest+json'],
   '/icon.png': ['icon.png', 'image/png']
@@ -21,6 +23,7 @@ function createRoom(ip, port = 8787) {
   const key = randomBytes(24).toString('hex')
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'lanxfer-'))
   const items = new Map()
+  const phones = new Map()
   const expires = Date.now() + 2 * 60 * 60 * 1000
   let bytes = 0, attempts = 0, reset = 0, active = 0
   const limit = 2 ** 31
@@ -58,7 +61,10 @@ function createRoom(ip, port = 8787) {
     }
     if (!local && !(req.headers.cookie || '').split(/;\s*/).includes('lx=' + key)) return reply(401, 'Enter the PC code.')
     if (req.method === 'GET' && p === '/files') {
-      return reply(200, {local, expires, files:[...items.values()].reverse()})
+      const now = Date.now()
+      if (!local) phones.set(req.socket.remoteAddress, now)
+      for (const [addr, seen] of phones) if (now - seen > 15000) phones.delete(addr)
+      return reply(200, {local, expires, phones:phones.size, files:[...items.values()].reverse()})
     }
     if (req.method === 'GET' && p.startsWith('/file/')) {
       const item = items.get(p.slice(6))
@@ -84,7 +90,7 @@ function createRoom(ip, port = 8787) {
     active++
     try {
       await pipeline(req, fs.createWriteStream(dest, {flags:'wx', mode:0o600}))
-      items.set(id, {id, size, name, from:local ? 'PC' : 'Phone'})
+      items.set(id, {id, size, name, time:Date.now(), from:local ? 'PC' : 'Phone'})
       reply(201, true)
     } catch (err) {
       bytes -= size
