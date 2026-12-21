@@ -69,6 +69,9 @@ nav button{min-width:0;flex:1;height:56px;flex-direction:column;justify-content:
 @media(max-width:360px){button,a{padding-inline:10px}.buttons{gap:4px}}
 .invite{display:flex;align-items:center;gap:24px;justify-content:center;padding:8px 0}
 #pairing{padding:20px;gap:14px}
+#scan,#cancelScan{min-height:44px}
+#preview{width:100%;max-height:38vh;object-fit:contain;border-radius:14px;background:#111}
+#scanner{text-align:center}
 #pairing p,footer{font-size:.875rem}
 #pin{font:700 clamp(14px,3.65vw,23px) ui-monospace,monospace;color:var(--accent)}
 #code{font-size:16px;letter-spacing:1px;text-transform:uppercase}
