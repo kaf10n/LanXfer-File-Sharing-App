@@ -4,7 +4,7 @@
 
 On Windows, run `./scripts/build-web-launcher.ps1` from the repository root in PowerShell. Open `dist/windows/LanXfer-Web.exe` to launch the mirror in an Edge app window or the default browser. This separate launcher pairs with either web address. The original Windows app uses QUIC and cannot discover browser peers.
 
-1. Scan the first device's QR code using the second device, or type the first device's code into the second one and tap **Connect**.
+1. In the iPhone Home Screen app, tap **Scan QR code**, allow camera access and point it at the PC’s LanXfer QR code. The scanner reads frames locally and pairs inside the app. The iPhone Camera app may open a separate Safari session. If the camera is unavailable, type the PC’s code on the phone and tap **Connect**.
 2. Compare the requesting code to the second screen before accepting the pairing.
 3. Choose **Send Files** or **Send Folder**, review the selection and tap **Send**. The recipient approves each file and taps **Save** to keep it.
 4. Keep both tabs open in the foreground while a transfer runs. If it stops part way, send the same file again and it continues from the bytes already on the other device. To invalidate an invite, use **More → Settings** (the More tab opens Settings) and reset the session.
@@ -25,3 +25,6 @@ Source lives on `codex/public`. For Cloudflare, set `LANXFER_BUILD_DIR` to the a
 For the mirror, unset `LANXFER_BUILD_DIR` and check out `codex/pages` as a worktree at `dist/site` before building. Review the resulting static files and commit and push that worktree. Do not publish the repository root or the local HTTP server.
 
 Run `npm run test:online` from `apps/web` with Microsoft Edge installed to test the build in two isolated browser contexts. The run checks a 2.1 MB round trip, an empty file, a 140 MiB transfer that is cancelled part way and resumed from the receiver's disk, a declined file, manual pairing, and a received copy that still opens after a reload. Set `APP_URL` to the deployed URL to test the live version. Set `SECOND_APP_URL` to the other deployment with a trailing slash to test pairing across hosts. Both modes use the public signaling service and synthetic files only.
+
+
+Set TEST_SCANNER=only to test the in-app scanner using a simulated camera. The test checks permission denial, an unrelated QR link, cancellation, pairing without navigation and camera release.

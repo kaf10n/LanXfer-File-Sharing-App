@@ -1,5 +1,6 @@
 import {Peer,util} from 'peerjs'
 import QRCode from 'qrcode'
+import {setupScanner} from './scanner.js'
 import {$,message,show,element,size,icon,selected,lock,busy} from './ui.js'
 import {block,chunk,capacity,createSink,fingerprint,remember,remove,restore,supported} from './storage.js'
 
@@ -20,9 +21,14 @@ const peer = new Peer(prefix + code,{secure:true,config:{
 let lastTarget = '', reconnectTimer
 const networkHelp = 'Could not reach the other device. Keep both browsers open on the same Wi-Fi. Check VPN or guest network isolation.'
 
+const stopScanner = setupScanner(join)
+document.addEventListener('click',e=>{
+  if (e.target.closest('[data-page]')) stopScanner()
+},true)
 function status(text) {
   $('#network').textContent = $('#status').textContent = text
-  $('#connect').disabled = $('#copy').disabled = !!conn || !peer.open
+  $('#scan').disabled = $('#connect').disabled = $('#copy').disabled = !!conn || !peer.open
+  if (conn || !peer.open) stopScanner()
   $('#retry').hidden = paired || (!conn && peer.open && !lastTarget)
   $('#retry').textContent = conn ? 'Cancel pairing' : peer.open ? 'Retry connection' : 'Reconnect to pairing service'
   $('#device').hidden = $('#paired').hidden = !paired

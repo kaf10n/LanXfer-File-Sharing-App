@@ -16,7 +16,7 @@ require('esbuild').buildSync({
   entryPoints:['online/app.js'],bundle:true,minify:true,target:'safari15',
   outfile:out+'/app.js',legalComments:'eof'
 })
-const licenses = ['peerjs','qrcode','fflate','eventemitter3','dijkstrajs','@msgpack/msgpack','peerjs-js-binarypack','webrtc-adapter','sdp']
+const licenses = ['peerjs','qrcode','jsqr','fflate','eventemitter3','dijkstrajs','@msgpack/msgpack','peerjs-js-binarypack','webrtc-adapter','sdp']
 fs.writeFileSync(out+'/licenses.txt', licenses.map(name=>{
   const dir='node_modules/'+name
   const file=fs.readdirSync(dir).find(f=>/^licen[cs]e(\.|$)/i.test(f))

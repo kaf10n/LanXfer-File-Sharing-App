@@ -62,7 +62,13 @@
 <section id="pair" hidden>
 <div id="pairing" class="card stack">
 <h2>Pair a device</h2>
-<p>Open LanXfer in both browsers. Enter the other screen’s code on one device, then accept on the other. Keep both screens open.</p>
+<p>Scan the QR code on the other screen or enter its code below. Accept on the other device.</p>
+<button id="scan" class="primary" data-icon="qr" aria-controls="scanner" disabled>Scan QR code</button>
+<div id="scanner" class="stack" hidden>
+<video id="preview" muted playsinline aria-label="Camera preview"></video>
+<small id="scanHint" role="status"></small>
+<button id="cancelScan">Cancel scan</button>
+</div>
 <div class="invite"><img id="qr" width="132" height="132" alt="Pairing QR" hidden>
 <div class="stack"><small>Your code</small><strong id="pin">Connecting…</strong><button id="copy" disabled>Copy invite link</button></div></div>
 <form><label for="code">Other device’s code or invite link</label><div class="row"><input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="512" placeholder="XXXX XXXX XXXX" required><button id="connect" class="primary" disabled>Connect</button></div></form>

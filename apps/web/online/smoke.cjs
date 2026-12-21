@@ -27,8 +27,55 @@ await a.goto(url);await a.waitForSelector('#qr:visible')
 if(!process.env.APP_URL) await a.screenshot({path:'dist/online.png'})
 const pin=(await a.innerText('#pin')).replaceAll(' ','')
 console.log('first device ready')
-await p.goto((process.env.SECOND_APP_URL || url)+'#'+pin)
-await a.click('#accept')
+if(process.env.TEST_SCANNER){
+ await p.goto(process.env.SECOND_APP_URL || url)
+ await p.waitForSelector('#qr:visible')
+ const before=a.url()
+ await a.evaluate(()=>{
+   navigator.mediaDevices.getUserMedia=async()=>{throw new DOMException('Denied','NotAllowedError')}
+ })
+ await a.click('#scan')
+ await a.waitForFunction(()=>/permission|denied|allow|access|unavailable/i.test(document.querySelector('#scanHint').textContent))
+ await a.click('#cancelScan')
+ const invalid=await require('qrcode').toDataURL('https://example.org/#ABCDEFGHJKLM')
+ await a.evaluate(async src=>{
+   const canvas=document.createElement('canvas')
+   canvas.width=canvas.height=480
+   const ctx=canvas.getContext('2d')
+   ctx.imageSmoothingEnabled=false
+   window.drawQR=async url=>{
+     const img=new Image()
+     img.src=url
+     await img.decode()
+     clearInterval(window.framesTimer)
+     window.framesTimer=setInterval(()=>ctx.drawImage(img,0,0,480,480),100)
+   }
+   await window.drawQR(src)
+   navigator.mediaDevices.getUserMedia=async()=>{
+     const stream=canvas.captureStream(10)
+     window.track=stream.getVideoTracks()[0]
+     return stream
+   }
+ },invalid)
+ await a.click('#scan')
+ await a.waitForFunction(()=>document.querySelector('#scanHint').textContent.includes('not a LanXfer invite'),null,{timeout:7000}).catch(async err=>{
+   console.log(await a.innerText('#scanHint'),await a.evaluate(()=>document.querySelector('#preview').videoWidth))
+   throw err
+ })
+ await a.click('#cancelScan')
+ await a.waitForFunction(()=>window.track.readyState==='ended')
+ await a.click('#scan')
+ await a.waitForFunction(()=>window.track.readyState==='live')
+ await a.evaluate(src=>window.drawQR(src),await p.getAttribute('#qr','src'))
+ await p.click('#accept')
+ await a.waitForSelector('#device:visible')
+ if(a.url()!==before || await a.evaluate(()=>window.track.readyState!=='ended'))throw Error('Scanner navigation or camera leak')
+ console.log('In-app QR pairing, invalid code, permission denial and camera cleanup verified')
+ if(process.env.TEST_SCANNER==='only')return
+}else{
+ await p.goto((process.env.SECOND_APP_URL || url)+'#'+pin)
+ await a.click('#accept')
+}
 await p.waitForSelector('#device:visible')
 console.log('paired')
 for(const [sender,receiver,len] of [[p,a,2100111],[a,p,0]]){
