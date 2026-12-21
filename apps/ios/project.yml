@@ -1,0 +1,42 @@
+name: LanXfer
+options:
+  deploymentTarget:
+    iOS: "17.0"
+targets:
+  LanXfer:
+    type: application
+    platform: iOS
+    sources:
+      - path: LanXfer
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.kaf10n.LanXfer
+        TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_VERSION: "5.0"
+        SWIFT_OBJC_BRIDGING_HEADER: LanXfer/Bridge.h
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        LIBRARY_SEARCH_PATHS: "$(SRCROOT)/../../target/$(RUST_TARGET)/debug"
+        RUST_TARGET: aarch64-apple-ios
+        "RUST_TARGET[sdk=iphonesimulator*]": aarch64-apple-ios-sim
+        ARCHS: arm64
+        OTHER_LDFLAGS: "$(inherited) -llanxfer_ios -lz -liconv -lresolv -framework Security -framework SystemConfiguration -framework CoreFoundation"
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+    info:
+      path: LanXfer/Info.plist
+      properties:
+        CFBundleDisplayName: LanXfer
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        UILaunchScreen: {}
+        NSLocalNetworkUsageDescription: "Find LanXfer devices and send or receive files directly over Wi-Fi."
+        NSBonjourServices:
+          - _lanxfer._udp
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+    scheme:
+      gatherCoverageData: false

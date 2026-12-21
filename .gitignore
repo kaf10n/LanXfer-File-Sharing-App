@@ -1,6 +1,9 @@
 /target/
 **/target/
 /dist/
+apps/ios/LanXfer.xcodeproj/
+apps/ios/LanXfer/Info.plist
+apps/ios/LanXfer/Assets.xcassets/
 apps/android/android/.gradle/
 apps/android/android/build/
 apps/android/android/app/build/

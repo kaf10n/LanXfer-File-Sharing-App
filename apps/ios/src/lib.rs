@@ -43,7 +43,9 @@ fn start(request: Request) -> std::io::Result<Session> {
     std::thread::Builder::new()
         .name("lanxfer".into())
         .spawn(move || {
-            let outcome = std::panic::catch_unwind(|| -> anyhow::Result<Value> {
+            // A failed worker discards its runtime and both one-shot receivers.
+            // Only the final status is sent back to the UI after a panic.
+            let worker = || -> anyhow::Result<Value> {
                 let rt = tokio::runtime::Builder::new_multi_thread()
                     .worker_threads(2)
                     .enable_all()
@@ -69,7 +71,8 @@ fn start(request: Request) -> std::io::Result<Session> {
                         }
                     }
                 })
-            });
+            };
+            let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(worker));
             let result = match outcome {
                 Ok(Ok(value)) => value,
                 Ok(Err(error)) => json!({"phase":"failed", "error":format!("{error:#}")}),

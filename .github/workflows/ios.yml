@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   ios:
-    runs-on: macos-15
+    runs-on: macos-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -22,9 +22,13 @@ jobs:
           targets: aarch64-apple-ios
       - uses: Swatinem/rust-cache@v2
       - run: cargo test --locked -p lanxfer-ios -p transfer-core
-      - run: cargo build --locked -p lanxfer-ios --target aarch64-apple-ios
-        env:
-          IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+      - run: command -v xcodegen || brew install xcodegen
+      - run: bash apps/ios/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LanXfer-iPhone
+          path: dist/iphoneos/LanXfer-unsigned.ipa
+          if-no-files-found: error
 
   windows:
     runs-on: windows-latest
