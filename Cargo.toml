@@ -5,6 +5,7 @@ members = [
     "crates/platform",
     "crates/transfer-cli",
     "apps/app",
+    "apps/ios",
     "apps/ui-preview",
 ]
 exclude = ["apps/android"]

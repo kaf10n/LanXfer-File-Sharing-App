@@ -2961,6 +2961,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "lanxfer-ios"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "serde",
+ "serde_json",
+ "tokio",
+ "transfer-core",
+]
+
+[[package]]
 name = "lanxfer-ui-preview"
 version = "0.1.0"
 dependencies = [
