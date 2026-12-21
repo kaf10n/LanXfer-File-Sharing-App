@@ -1,10 +1,10 @@
 const fs = require('node:fs')
 const path = require('node:path')
-const out = path.resolve(__dirname, '../../../dist/site')
+const out = path.resolve(__dirname, process.env.LANXFER_BUILD_DIR || '../../../dist/site')
 fs.mkdirSync(out, {recursive:true})
 for (const file of ['icon.png','icons.js','style.css']) fs.copyFileSync('public/'+file,out+'/'+file)
 fs.copyFileSync('online/index.html',out+'/index.html')
-fs.writeFileSync(out+'/.nojekyll','')
+if (!process.env.LANXFER_BUILD_DIR) fs.writeFileSync(out+'/.nojekyll','')
 const manifest = JSON.parse(fs.readFileSync('public/manifest.webmanifest'))
 manifest.start_url = './'
 manifest.scope = './'

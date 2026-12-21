@@ -1,6 +1,6 @@
 # LanXfer
 
-**[Open LanXfer in Safari](https://kaf10n.github.io/LanXfer-File-Sharing-App/)** on both devices. Pair with a QR code or invite code to send files over WebRTC. [Public app guide](apps/web/online/README.md)
+**[Open LanXfer in Safari](https://lanxfer.elizabeth-mi-8970.chatgpt.site/)** on both devices. Pair with a QR code or invite code to send files over WebRTC. [Public app guide](apps/web/online/README.md) · [GitHub Pages mirror](https://kaf10n.github.io/LanXfer-File-Sharing-App/)
 
 **Safari Home Screen version** — [Run the web app on a Windows PC and pair your iPhone](apps/web/README.md). This experimental HTTP mode is for non-sensitive files on a trusted network.
 
