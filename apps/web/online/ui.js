@@ -51,8 +51,9 @@ for (const field of all('#settings input,#settings select')) field.onchange = se
 settings()
 
 function size(bytes) {
+  if (bytes >= 1073741824) return (bytes / 1073741824).toFixed(2) + ' GiB'
   return bytes < 1024 ? bytes + ' B' : bytes < 1048576 ?
-    Math.ceil(bytes / 1024) + ' KB' : (bytes / 1048576).toFixed(1) + ' MB'
+    Math.ceil(bytes / 1024) + ' KiB' : (bytes / 1048576).toFixed(1) + ' MiB'
 }
 function element(tag, cls, text) {
   const el = document.createElement(tag)

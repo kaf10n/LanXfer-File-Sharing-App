@@ -7,13 +7,19 @@ res.setHeader('Content-Type',file.endsWith('.js')?'text/javascript':file.endsWit
 res.end(fs.readFileSync('dist/site/'+file))})
 const url=process.env.APP_URL||'http://127.0.0.1:17878/'
 if(!process.env.APP_URL)server.listen(17878,'127.0.0.1')
+// Total bytes kept by the private file system's lanxfer-v2 directory.
+const stored=page=>page.evaluate(async()=>{
+ const dir=await (await navigator.storage.getDirectory()).getDirectoryHandle('lanxfer-v2')
+ let total=0
+ for await(const [,handle] of dir.entries())total+=(await handle.getFile()).size
+ return total})
 ;(async()=>{
 const b=await chromium.launch({channel:'msedge'})
 try{
 const a=await b.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
 const p=await b.newPage()
 for(const x of [a,p]){
- x.setDefaultTimeout(14000)
+ x.setDefaultTimeout(20000)
  x.on('pageerror',e=>console.log('ERROR',e.message))
  x.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,150))})
 }
@@ -26,17 +32,51 @@ await a.click('#accept')
 await p.waitForSelector('#device:visible')
 console.log('paired')
 for(const [sender,receiver,len] of [[p,a,2100111],[a,p,0]]){
+ const name='lanxfer-test'+len+'.bin'
  await sender.click('nav [data-page=send]')
  const buffer=Buffer.alloc(len,42)
- await sender.setInputFiles('#pick',{name:'lanxfer-test'+len+'.bin',mimeType:'application/octet-stream',buffer})
+ await sender.setInputFiles('#pick',{name,mimeType:'application/octet-stream',buffer})
  await sender.click('#submit')
  await receiver.click('#accept')
+ await receiver.waitForSelector(`#files .row:has-text("${name}") a`)
  const download=receiver.waitForEvent('download')
- await receiver.locator('#files a').first().click()
+ await receiver.locator(`#files .row:has-text("${name}") a`).click()
  const data=fs.readFileSync(await (await download).path())
  if(!data.equals(buffer))throw Error('mismatch')
  console.log('verified',data.length)
 }
+// Above the old 128 MiB ceiling, cancelled part way and resumed from disk.
+// Playwright cannot pass buffers over 50 MiB, so this one comes from a file.
+const big=Buffer.alloc(140*1024*1024,7)
+const bigPath=require('node:path').join(require('node:os').tmpdir(),'lanxfer-big.bin')
+fs.writeFileSync(bigPath,big)
+await a.click('nav [data-page=send]')
+await a.setInputFiles('#pick',bigPath)
+await a.click('#submit')
+await p.click('#accept')
+await p.waitForFunction(()=>document.querySelector('progress').value>0.05)
+await a.click('#cancel')
+await p.waitForSelector('#partial:visible')
+const kept=await stored(p)
+if(!(kept>0&&kept<big.length))throw Error('no checkpoint kept: '+kept)
+console.log('interrupted with',kept,'bytes on disk')
+await p.evaluate(()=>{
+ window.seen=[]
+ new MutationObserver(()=>window.seen.push(document.querySelector('#progress').textContent))
+  .observe(document.querySelector('#progress'),{childList:true,subtree:true})
+})
+await a.click('nav [data-page=send]')
+await a.click('#submit')
+await p.click('#accept')
+await p.waitForSelector('#files .row:has-text("lanxfer-big.bin") a',{timeout:180000})
+const download=p.waitForEvent('download')
+await p.locator('#files .row:has-text("lanxfer-big.bin") a').click()
+const data=fs.readFileSync(await (await download).path())
+if(!data.equals(big))throw Error('resumed file mismatch '+data.length+' first diff '+data.findIndex((v,i)=>v!==big[i]))
+const seen=await p.evaluate(()=>window.seen)
+if(!seen.some(t=>t.includes('Resuming at')))throw Error('resume not used: '+seen.slice(0,4))
+if(await p.isVisible('#partial'))throw Error('checkpoint not cleared')
+console.log('resumed and verified',data.length)
 await a.click('nav [data-page=send]')
 await a.setInputFiles('#pick',{name:'decline.txt',mimeType:'text/plain',buffer:Buffer.from('decline')})
 await a.click('#submit');await p.click('#decline')
@@ -50,5 +90,17 @@ await p.click('#connect')
 await a.click('#accept')
 await p.waitForSelector('#device:visible')
 console.log('manual pairing verified')
+await p.reload()
+await p.waitForSelector('#inbox a',{state:'attached'})
+await p.click('nav [data-page=incoming]')
+await p.waitForSelector('#inbox .row:has-text("lanxfer-big.bin") a')
+const saved=p.waitForEvent('download')
+await p.locator('#inbox .row:has-text("lanxfer-big.bin") a').click()
+const again=fs.readFileSync(await (await saved).path())
+if(!again.equals(big))throw Error('stored file damaged: '+again.length)
+const kept2=await stored(p)
+if(kept2<big.length)throw Error('received file lost after reload: '+kept2)
+console.log('received file survived reload')
+fs.rmSync(bigPath,{force:true})
 }finally{await b.close();server.close()}
 })()
