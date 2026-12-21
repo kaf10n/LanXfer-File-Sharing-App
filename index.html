@@ -70,7 +70,8 @@
 <div class="card" id="paired" hidden>Connected. Use Send to share files or Home to disconnect.</div>
 </section>
 <section id="transfers" hidden>
-<div class="card" id="activity" hidden><div id="progress" aria-live="polite"></div><progress max="1" value="0"></progress><button id="cancel">Cancel</button></div>
+<div class="card" id="activity" hidden><div id="progress" aria-live="polite"></div><progress max="1" value="0"></progress><div class="buttons"><button id="pause">Pause</button><button id="cancel">Cancel</button></div></div>
+<div class="card stack" id="partial" hidden><h2>Interrupted transfers</h2><p>Send the same file again from the other device to resume.</p><div id="checkpoints"></div></div>
 <div id="files"></div>
 </section>
 <section id="history" hidden><div class="row"><h2>Session history</h2><button id="clearHistory" data-icon="close">Clear</button></div><div id="records"></div></section>
@@ -80,6 +81,6 @@
 <div class="card stack"><h2>Appearance &amp; Accessibility</h2><label class="row">Dark mode<input type="checkbox" id="dark"></label><label class="row">Reduced motion<input type="checkbox" id="motion"></label><label class="row">Text size<select id="size"><option>100%</option><option>110%</option><option>125%</option></select></label></div>
 </section>
 </div>
-<footer>Keep both screens open. Save received files before closing this tab.<br>Pairing uses PeerJS Cloud. Files travel over encrypted WebRTC, directly or via a relay.<br>On iPhone, tap Share → Add to Home Screen in Safari.</footer>
+<footer>Keep both screens open. Save received files to keep them.<br>Browser copies are cleared on a visit after 24 hours, or sooner if storage is reclaimed.<br>Pairing uses PeerJS Cloud. Files travel over encrypted WebRTC, directly or via a relay.<br>On iPhone, tap Share → Add to Home Screen in Safari.</footer>
 </main>
 </body></html>
