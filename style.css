@@ -1,0 +1,89 @@
+/* Palette and dimensions from apps/app/ui/tokens.slint */
+:root{color-scheme:dark;--bg:#121110;--surface:#1c1a18;--soft:#25221f;--sidebar:#161412;--border:#36312c;--text:#f7f4ef;--secondary:#d0c8bd;--muted:#afa69b;--accent:#2dd4bf;--hover:#5eead4;--tint:#132e2b;--on:#0b1917;--danger:#f87171}
+.light{color-scheme:light;--bg:#faf9f6;--surface:#fff;--soft:#f3f1ec;--sidebar:#f2efe9;--border:#e2ddd4;--text:#1c1917;--secondary:#524d47;--muted:#6b655e;--accent:#0f766e;--hover:#0d625c;--tint:#e6f4f2;--on:#fff;--danger:#b91c1c}
+*{box-sizing:border-box}
+[hidden],.compact,:empty[role=alert]{display:none!important}
+body{margin:0;display:flex;color:var(--text);background:var(--bg);font: .875rem/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{min-width:0;flex:1;padding:26px;max-width:1120px;margin:0 auto}
+main,section,#room,.stack,#files,#inbox,#records{display:flex;flex-direction:column;gap:16px}
+.stack,#files,#inbox,#records{gap:10px}
+h1,h2,p{margin:0}
+h1{font-size:1.5rem}
+h2,.actions button{font-size:1.0625rem;font-weight:700}
+p{color:var(--secondary)}
+small,footer{display:block;color:var(--muted);font-size:.75rem;font-weight:400;margin-top:2px}
+footer{text-align:center;font-size:.6875rem}
+button,a,input,select{font:inherit;color:inherit;accent-color:var(--accent)}
+button,a{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;font-weight:600;font-size:.75rem;padding:0 14px;border-radius:99px;border:1px solid var(--border);min-height:38px;background:var(--surface);text-decoration:none;transition:background 160ms}
+button:hover,a:hover{background:var(--soft)}
+button:disabled{opacity:.5;cursor:default}
+.primary{background:var(--accent);color:var(--on);border:0}
+.primary:hover{background:var(--hover)}
+.large{min-height:48px;font-size:.875rem}
+.ghost{background:none;border:0}
+svg{width:15px;height:15px;flex:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;fill:none}
+header,.row,.actions,.buttons,.brand{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.actions,.buttons{justify-content:flex-start;gap:10px}
+.buttons{flex-wrap:wrap;gap:6px}
+.actions button{flex:1;gap:12px;text-align:left;justify-content:flex-start}
+.card{background:var(--surface);border-radius:18px;border:1px solid var(--border);padding:14px;overflow-wrap:anywhere}
+.center{text-align:center;padding:24px}
+.center p{margin:8px auto 14px;font-size:.75rem;color:var(--muted)}
+i{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--tint);color:var(--accent);flex:none}
+i svg{width:20px;height:20px}
+#platform{background:var(--soft);color:var(--text)}
+.grow{flex:1;min-width:0}
+#info{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:.6875rem}
+#info .badge{padding:3px 7px;background:var(--soft);color:var(--secondary)}
+nav{overflow:auto}
+button,a{transition:background 160ms,color 160ms}
+.badge{display:inline-flex;align-items:center;gap:6px;background:var(--tint);color:var(--accent);border-radius:40px;font-size:.6875rem;padding:5px 10px;align-self:flex-start}
+nav{position:sticky;top:0;height:100dvh;width:234px;display:flex;flex-direction:column;gap:6px;background:var(--sidebar);padding:18px;border-right:1px solid var(--border)}
+nav button{border:0;background:none;color:var(--muted);border-radius:12px;min-height:48px;font-size:.875rem;justify-content:flex-start;gap:12px}
+nav button svg{width:18px;height:18px}
+nav button[aria-current]{background:var(--tint);color:var(--accent);font-weight:700}
+.brand{font-weight:700;font-size:18px;justify-content:flex-start;margin-bottom:14px}
+.brand i{width:38px;height:38px;background:var(--accent);color:var(--on)}
+#status{margin-top:auto;color:var(--accent)}
+#join{width:min(100%,440px);align-self:center;margin-top:8vh;padding:24px}
+form{display:grid;gap:10px}
+input,select{background:var(--soft);border:1px solid var(--border);border-radius:12px;padding:10px}
+#code{text-align:center;letter-spacing:4px;font-size:20px;min-width:0;width:100%}
+#qr{border-radius:12px}
+#pin{font-size:22px;letter-spacing:4px}
+#stop,#cancel,[role=alert]{color:var(--danger)}
+#selection .row{margin-top:6px;font-size:.75rem}
+progress{display:block;width:100%;margin:14px 0;accent-color:var(--accent)}
+.drag{outline:2px dashed var(--accent);outline-offset:-8px}
+.reduce *{transition:none}
+@media(max-width:759px){
+.wide,.brand{display:none!important}
+.compact{display:inline!important}
+main{padding:max(14px,env(safe-area-inset-top)) 14px calc(90px + env(safe-area-inset-bottom))}
+.actions{flex-direction:column;align-items:stretch}
+nav{position:fixed;inset:auto 0 0;height:auto;width:100%;z-index:1;flex-direction:row;border:1px solid var(--border);padding:6px 6px calc(6px + env(safe-area-inset-bottom));gap:4px}
+nav button{min-width:0;flex:1;height:56px;flex-direction:column;justify-content:center;gap:3px;padding:0;font-size:min(.6875rem,3.1vw);font-weight:500}
+.row{gap:8px}
+#theme{min-width:84px}
+}
+@media(max-width:360px){button,a{padding-inline:10px}.buttons{gap:4px}}
+.invite{display:flex;align-items:center;gap:24px;justify-content:center;padding:8px 0}
+#pairing{padding:20px;gap:14px}
+#pairing p,footer{font-size:.875rem}
+#pin{font:700 clamp(14px,3.65vw,23px) ui-monospace,monospace;color:var(--accent)}
+#code{font-size:16px;letter-spacing:1px;text-transform:uppercase}
+#prompt{border-color:var(--accent)}
+#network{align-self:center;font-size:.8125rem}
+#copy{padding:0 10px}
+#pairSlot:empty{display:none}
+#submit,#accept,#decline,#connect{font-size:.9375rem;min-height:44px}
+#files .row,#records .row,#inbox .row{overflow-wrap:anywhere}
+#qr{width:clamp(104px,29vw,150px);height:auto}
+#activity{overflow-wrap:anywhere}
+footer{line-height:1.6;font-size:.75rem}
+@media(max-width:480px){.invite{gap:14px}#pairing{padding:14px}#pin{letter-spacing:0}#code{padding:8px 4px;letter-spacing:0}#pairing .stack{min-width:0}#connect{padding:0 12px}}
+@media(max-width:355px){.invite,form .row{flex-direction:column}}
+#connect{flex:none}
+#code{flex:1;min-width:0}
+#detail{overflow-wrap:anywhere}
+@media(max-width:759px){#pin{font-size:clamp(14px,3.9vw,22px)}.invite{justify-content:space-evenly}}
