@@ -7,13 +7,12 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: iphone-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   ios:
-    runs-on: macos-latest
+    runs-on: macos-26-intel
+    concurrency:
+      group: iphone-device-${{ github.ref }}
+      cancel-in-progress: true
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -32,6 +31,9 @@ jobs:
 
   windows:
     runs-on: windows-latest
+    concurrency:
+      group: iphone-windows-${{ github.ref }}
+      cancel-in-progress: true
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
